@@ -1,0 +1,119 @@
+Local Anchor Project 2024.11
+Version 2.0.1.152
+Help version 1.15
+Author: Tianming-Wu <https://github.com/Tianming-Wu>
+
+Local Anchor is a launcher program, designed to match files with regex.
+
+Usage for example, hmcl changes it's name each time after updates.
+So I define package="/opt/jdk-22.0.1/bin/java -jar" and execmatch="HMCL-[0-9\.]*.jar"
+to match HMCL-3.5.219.jar and launch it using jdk22.
+
+I added many exception handling, so it's pretty unlikely to crash.
+
+
+Config file ([command_name].lan) structure:
+    config    - [long] Serves as a bitset that contains multiple boolean configs.
+                     Leave as 0 anytime.
+    exedir    - [str]  the target directory to search the executable.
+    execdir   - [str]  the 'current directory' to execute the executable.
+    execparam - [str]  execute params to be given (append).
+    package   - [str]  package command. 
+                     For example, as "java -jar" will execute "java -jar [exec] [param]"
+    execmatch - [str]  regex pattern to match.
+
+    You can use relative path here, and it will relate to the current executing
+    directory. If you need to be relative to the executable, use ${LAUNCHER_EXE}
+    or ${LAUNCHER_CMD} instead.
+
+
+Command format:
+    local_anchor
+    local_anchor -n [path] [name] [exepath] [execpath] [param] [package] [match] <create_options>
+    local_anchor -a <args>
+
+
+Options:
+    First: these options must be at the first spot.
+        -n, --new-profile [path] [name] [exepath] [execpath] [param] [package] [match] <create_options>
+            Create a new profile accroding to the given arguments. See Config file structure.
+
+            SubOption <create_options>:
+                -s, --symlink
+                    Create a symlink as the target executable, instead of copying it.
+                    In this case, if you then move or delete the original one, you will
+                    not be able to use the generated command anymore.
+        
+            See Notice:Creating profile.
+
+        -h, --help
+            Display this help file. ([executable_name].1)
+
+        -v, --version
+            Display version info.
+        
+        -t, --test
+            Only output translted config values, does not really execute.
+
+        -a, --arguments
+            Anything after this will be stored to ${LAUNCHER_ARGS} (See Translating).
+
+        -r, --recursive
+            Search recursively. Not suggested, see Notice:Recursive
+
+
+Translating:
+
+    LocalAnchor contains a translating feature. Several line in config file
+    can be translated before executing.
+    Translating enables us to use some variables and special characters.
+
+    Available built-in variables:
+        ${LAUNCHER_DIR}    - Parent directory of the launcher executable.
+        ${LAUNCHER_EXE}    - Full path to launcher executable.
+        ${LAUNCHER_CMD}    - Full path to the command called. This is the absolute path.
+                           See Notice:Symlink.
+        ${LAUNCHER_ARGS}   - Given when executed with param -a, --arguments
+                           This one put everything directly after the command to execute.
+        ${LAUNCHER_ARGS:i} - The specific ID for the last one. Starts with 0.
+                           For example, running "-a 123 456", ${LAUNCHER_ARGS:1} is 456.
+                           ${LAUNCHER_ARGS:} will be treated as ${LAUNCHER_ARGS}.
+    
+    Variables given in the environment ($PATH, $USER, etc) are also available. You still
+    need to enclose them in brackets {}, like ${PATH}.
+
+    If the variable with the name doesn't exist, it will be replaced with an empty string.
+
+    Also, "\n, \t, \b, \\" is availble. Speacially, "\$" stands for "$" to prevent being
+    translated as variables.
+
+    in config file, only these will be translated:
+        exedir, execdir, execparam, package
+
+
+Notice:
+    Regex:
+        This program uses a third-party regex library. Search yourself for grammer.
+        The regex matches the WHOLE WORD: 'abcd' is equivlant to '$abcd^' and will
+        only match "abcd" and WILL NOT match "abcde".
+
+    Creating profile:
+        I noticed that bash also recognizes regex patterns and ${...}.
+        So to prevent problems, use '' to enclose the arguments.
+
+        You need to remove the executable and config file manually before generating
+        another obne with the same name at the same spot. Overwritting is not
+        supported. Anyway, you can edit the config .lan file manually.
+
+    Symlink:
+        You can create a symlink to local_anchor executable, instead of copying it.
+        In this case, several things are different from copying.
+
+        Variable ${LAUNCHER_EXE} now directs to the actual executable (not the
+        linked one), and ${LAUNCHER_CMD} is the linked one.
+
+    Recursive:
+        It is not suggest to use -r, --recursive. This program actually iterates
+        everything in the folder and uses the last one matched (probably the latest).
+        It will spend too long time if there are many subfolders, and the sequence
+        may not end at the latest one. This can be fixed, but I'm not working on it.

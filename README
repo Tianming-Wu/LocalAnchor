@@ -1,0 +1,6 @@
+Local Anchor
+Relative custom command startup program.
+
+This project is currently linux-only.
+
+for usage, see `local_anchor.1`
