@@ -1,3 +1,0 @@
-D:/Dev/Cpp/LocalAnchor/build/CMakeFiles/local_anchor.dir
-D:/Dev/Cpp/LocalAnchor/build/CMakeFiles/ALL_BUILD.dir
-D:/Dev/Cpp/LocalAnchor/build/CMakeFiles/ZERO_CHECK.dir

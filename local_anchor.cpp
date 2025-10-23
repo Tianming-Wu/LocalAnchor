@@ -18,7 +18,7 @@
 #include <SharedCppLib2/ansiio.hpp>
 #include <SharedCppLib2/stringlist.hpp>
 
-extern char** environ;
+// extern char** environ;
 
 namespace fs = std::filesystem;
 
@@ -127,20 +127,24 @@ public:
                 }
             }
             else { //Search system environment variable.
-                if(environ_s.empty()) { // build the cache if not set.
-                    for(int i = 0; environ[i]; i++) {
-                        std::string envd = environ[i];
-                        size_t posx = envd.find("=");
-                        std::string name = envd.substr(0, posx), value = envd.substr(posx+1);
-                        environ_s.push_back(envdata { name, value });
-                    }
-                }
-                for(envdata d : environ_s) {
-                    if(d.name == varient_name) {
-                        replace_string = d.value;
-                        break;
-                    }
-                }
+
+                ///TODO: This is temporary disabled because it doesn't work on windows.
+                
+                // if(environ_s.empty()) { // build the cache if not set.
+                //     const char *** env_ = environ();
+                //     for(int i = 0; environ[i]; i++) {
+                //         std::string envd = environ[i];
+                //         size_t posx = envd.find("=");
+                //         std::string name = envd.substr(0, posx), value = envd.substr(posx+1);
+                //         environ_s.push_back(envdata { name, value });
+                //     }
+                // }
+                // for(envdata d : environ_s) {
+                //     if(d.name == varient_name) {
+                //         replace_string = d.value;
+                //         break;
+                //     }
+                // }
             }
 
             size_t vsize = posrb-pos+1;

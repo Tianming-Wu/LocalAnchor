@@ -18,17 +18,8 @@ int start_process(const std::string& command, const std::string& working_dir = "
     cmd_line[sizeof(cmd_line) - 1] = '\0';
     
     // 创建进程
-    BOOL success = CreateProcessA(
-        NULL,           // 应用程序名
-        cmd_line,       // 命令行
-        NULL,           // 进程句柄不可继承
-        NULL,           // 线程句柄不可继承
-        FALSE,          // 不继承句柄
-        0,              // 无创建标志
-        NULL,           // 使用父进程环境块
-        working_dir.empty() ? NULL : working_dir.c_str(), // 工作目录
-        &si,            // STARTUPINFO
-        &pi             // PROCESS_INFORMATION
+    BOOL success = CreateProcessA( NULL, cmd_line, NULL, NULL, FALSE, 0,  NULL,
+        working_dir.empty() ? NULL : working_dir.c_str(), &si, &pi
     );
     
     if (!success) {
